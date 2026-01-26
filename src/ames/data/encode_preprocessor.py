@@ -1,6 +1,6 @@
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 
 ALL_CAT = list(
     [
@@ -50,6 +50,51 @@ ALL_CAT = list(
     ]
 )
 
+DROP = ["Id"]
+PASSTHROUGH = [
+    "missingindicator_GarageYrBlt",
+    "missingindicator_LotFrontage",
+]
+
+NUM = [
+    "MSSubClass",
+    "LotFrontage",
+    "LotArea",
+    "OverallQual",
+    "OverallCond",
+    "YearBuilt",
+    "YearRemodAdd",
+    "MasVnrArea",
+    "BsmtFinSF1",
+    "BsmtFinSF2",
+    "BsmtUnfSF",
+    "TotalBsmtSF",
+    "1stFlrSF",
+    "2ndFlrSF",
+    "LowQualFinSF",
+    "GrLivArea",
+    "BsmtFullBath",
+    "BsmtHalfBath",
+    "FullBath",
+    "HalfBath",
+    "BedroomAbvGr",
+    "KitchenAbvGr",
+    "TotRmsAbvGrd",
+    "Fireplaces",
+    "GarageYrBlt",
+    "GarageCars",
+    "GarageArea",
+    "WoodDeckSF",
+    "OpenPorchSF",
+    "EnclosedPorch",
+    "3SsnPorch",
+    "ScreenPorch",
+    "PoolArea",
+    "MiscVal",
+    "MoSold",
+    "YrSold",
+]
+
 # Repeated ordinal orderings
 FIVE_PART_RATING = ["Po", "Fa", "TA", "Gd", "Ex"]
 SIX_PART_RATING = ["NA", "Po", "Fa", "TA", "Gd", "Ex"]
@@ -77,6 +122,7 @@ CAT_ORDINAL_MAPPINGS = {
 }
 
 CAT_ORDINAL = list(CAT_ORDINAL_MAPPINGS.keys())
+CAT_ORDINAL_VALUES = list(CAT_ORDINAL_MAPPINGS.values())
 
 CAT_NOMINAL = list(
     [
@@ -108,13 +154,20 @@ CAT_NOMINAL = list(
     ]
 )
 
-cat_nominal_pipe = Pipeline([("cat_nominal", OneHotEncoder(handle_unknown="ignore"))])
+num_pipe = Pipeline([("num", StandardScaler())])
+
+cat_nominal_pipe = Pipeline(
+    [("cat_nominal", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]
+)
 cat_ordinal_pipe = Pipeline(
-    [("cat_ordinal", OrdinalEncoder(categories=CAT_ORDINAL_MAPPINGS))]
+    [("cat_ordinal", OrdinalEncoder(categories=CAT_ORDINAL_VALUES))]
 )
 
 encode_preprocessor = ColumnTransformer(
     transformers=[
+        ("drop", "drop", DROP),
+        ("passthrough", "passthrough", PASSTHROUGH),
+        ("num", num_pipe, NUM),
         ("cat_nominal", cat_nominal_pipe, CAT_NOMINAL),
         ("cat_ordinal", cat_ordinal_pipe, CAT_ORDINAL),
     ],

@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.feature_selection import mutual_info_regression, SelectKBest, f_regression
+from sklearn.feature_selection import mutual_info_regression
 
 
 def plot_scatters(X, y, ylabel, figsize=(10, 10)):
@@ -18,8 +18,8 @@ def plot_scatters(X, y, ylabel, figsize=(10, 10)):
     axs[0].set_ylabel(ylabel)
 
 
-def make_mi_scores(X, y, discrete_features):
-    mi_scores = mutual_info_regression(X, y, discrete_features=discrete_features)
+def make_mi_scores(X, y):
+    mi_scores = mutual_info_regression(X, y)
     mi_scores = pd.Series(mi_scores, name="MI Scores", index=X.columns)
     mi_scores = mi_scores.sort_values(ascending=False)
     return mi_scores
