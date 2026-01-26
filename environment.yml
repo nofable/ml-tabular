@@ -1,0 +1,9 @@
+name: ames
+channels:
+  - defaults
+dependencies:
+  - numpy
+  - seaborn
+  - matplotlib
+  - scikit-learn
+prefix: /Users/william/miniconda3/envs/ames
