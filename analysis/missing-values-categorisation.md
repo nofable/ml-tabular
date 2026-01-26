@@ -19,7 +19,7 @@ GarageCars
 MasVnrArea
 TotalBsmtSF
 
-#### Numeric - True Measurement (missing = unknown)
+#### Numeric - Substantive (missing = unknown)
 *Think: Even if missing, could just be 0, so missing means something.*
 **Impute with Median. Add missing indicator.**
 BsmtFullBath
@@ -64,7 +64,7 @@ Utilities
 GarageCond
 GarageQual
 
-#### Categorical, Ordinal - Nominal (missing = unknown)
+#### Categorical, Ordinal - Substantive (missing = unknown)
 *Think: There is an implicit order of categories.*
 *Think: There really should be a value here...*
 **Impute with mode. add missing indicator**	
