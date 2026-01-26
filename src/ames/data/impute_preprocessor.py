@@ -114,4 +114,5 @@ impute_preprocessor = ColumnTransformer(
         ("functional", functional_pipe, CUSTOM_FUNCTIONAL),
     ],
     remainder="drop",
+    verbose_feature_names_out=False,
 )
