@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 
-def count_and_percent_for_missing_features(df: pd.DataFrame, dtypes=[]):
+def count_and_percent_for_missing_features(df: pd.DataFrame, dtypes):
     features = df.select_dtypes(dtypes).columns
     missings = pd.DataFrame(
         df[features].isna().sum().sort_values(ascending=False),

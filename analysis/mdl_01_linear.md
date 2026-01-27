@@ -1,6 +1,6 @@
 # Linear Analysis
 
-#### Initial Hyperparameter tuning on baseline impute/encode
+#### Initial Hyperparameter tuning on baseline preprocessing
 From initial exploration, we identify that:
 - increasing n_splits for kfolds cross val on OLS improves performances but increases latency. Let's stick with 10 to strike a balance.
 - Lasso performs best with alpha of 0.0012

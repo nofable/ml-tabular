@@ -1,5 +1,6 @@
 from sklearn.linear_model import LinearRegression, Lasso, Ridge, ElasticNet
-from ames.data.preprocessing import gen_pipeline, run_cross_val
+from ames.data.preprocessing import gen_pipeline
+from ames.data.selection import run_cross_val
 
 
 def cross_val_ols(X, y, n_splits):
