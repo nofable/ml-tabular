@@ -1,5 +1,5 @@
 import numpy as np
-from sklearn.linear_model import LinearRegression, Lasso, Ridge
+from sklearn.linear_model import LinearRegression, Lasso, Ridge, ElasticNet
 from sklearn.model_selection import cross_val_score, KFold
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import Pipeline
@@ -21,6 +21,12 @@ def cross_val_lasso(X, y, alpha, n_splits):
 
 def cross_val_ridge(X, y, alpha, n_splits):
     model = Ridge(alpha=alpha)
+    pipe = gen_pipeline(model)
+    return run_cross_val(X, y, pipe, n_splits)
+
+
+def cross_val_elastic_net(X, y, alpha, l1_ratio, n_splits):
+    model = ElasticNet(alpha=alpha, l1_ratio=l1_ratio)
     pipe = gen_pipeline(model)
     return run_cross_val(X, y, pipe, n_splits)
 
