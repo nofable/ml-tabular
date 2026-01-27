@@ -7,6 +7,7 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from ames.data.features import gen_features_df, ORDINAL_MAPPINGS
 
 features_df = gen_features_df()
+features_df.drop("GarageArea", inplace=True)
 drop = features_df.query('encode == "drop"').index
 passthrough = features_df.query('encode == "passthrough"').index
 num = features_df.query('base_type == "num"').index
@@ -111,6 +112,11 @@ imputer = ColumnTransformer(
     remainder="drop",
     verbose_feature_names_out=False,
 )
+
+
+def preprocess(X):
+    X = X.drop("GarageArea", axis=1)
+    return X
 
 
 def gen_pipe(model):

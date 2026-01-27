@@ -113,6 +113,10 @@ imputer = ColumnTransformer(
 )
 
 
+def preprocess(X):
+    return X
+
+
 def gen_pipe(model):
     return Pipeline(
         steps=[
