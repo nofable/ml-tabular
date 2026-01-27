@@ -378,6 +378,7 @@ assert set(ORIG_FEATURES) == set(STRUCTURAL).union(set(SUBSTANTIVE))
 assert set(STRUCTURAL).intersection(set(SUBSTANTIVE)) == set()
 assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
 
+
 # Create a Features Database which can be queried for usage in Column Transformers and elsewhere
 # ---
 # base_type: "num" or "cat" or "custom"
@@ -386,39 +387,48 @@ assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
 # has_missing: True or False
 # encode: "default", "drop", "passthrough", "custom"
 # computed: True or False (when not part of the ORIG_FEATURES. eg one hot columns or missing indicators)
-features_df = pd.DataFrame(
-    [],
-    columns=["computed", "base_type", "sub_type", "ordinal", "has_missing", "encode"],
-    index=ORIG_FEATURES,
-)
-for feature in ORIG_FEATURES:
-    features_df.loc[feature, "computed"] = False
-for feature in MISSING_INDICATORS:
-    features_df.loc[feature, "computed"] = True
+def gen_features_df():
+    features_df = pd.DataFrame(
+        [],
+        columns=[
+            "computed",
+            "base_type",
+            "sub_type",
+            "ordinal",
+            "has_missing",
+            "encode",
+        ],
+        index=ORIG_FEATURES,
+    )
+    for feature in ORIG_FEATURES:
+        features_df.loc[feature, "computed"] = False
+    for feature in MISSING_INDICATORS:
+        features_df.loc[feature, "computed"] = True
 
-for feature in ORIG_ALL_CAT:
-    features_df.loc[feature, "base_type"] = "cat"
-for feature in ORIG_ALL_NUM:
-    features_df.loc[feature, "base_type"] = "num"
+    for feature in ORIG_ALL_CAT:
+        features_df.loc[feature, "base_type"] = "cat"
+    for feature in ORIG_ALL_NUM:
+        features_df.loc[feature, "base_type"] = "num"
 
-for feature in STRUCTURAL:
-    features_df.loc[feature, "sub_type"] = "structural"
-for feature in SUBSTANTIVE:
-    features_df.loc[feature, "sub_type"] = "substantive"
+    for feature in STRUCTURAL:
+        features_df.loc[feature, "sub_type"] = "structural"
+    for feature in SUBSTANTIVE:
+        features_df.loc[feature, "sub_type"] = "substantive"
 
-for feature in NO_MISSING:
-    features_df.loc[feature, "has_missing"] = False
-for feature in set(ORIG_FEATURES).difference(set(NO_MISSING)):
-    features_df.loc[feature, "has_missing"] = True
+    for feature in NO_MISSING:
+        features_df.loc[feature, "has_missing"] = False
+    for feature in set(ORIG_FEATURES).difference(set(NO_MISSING)):
+        features_df.loc[feature, "has_missing"] = True
 
-for feature in ORDINAL:
-    features_df.loc[feature, "ordinal"] = True
-for feature in set(ORIG_FEATURES).difference(set(ORDINAL)):
-    features_df.loc[feature, "ordinal"] = False
+    for feature in ORDINAL:
+        features_df.loc[feature, "ordinal"] = True
+    for feature in set(ORIG_FEATURES).difference(set(ORDINAL)):
+        features_df.loc[feature, "ordinal"] = False
 
-for feature in ORIG_FEATURES:
-    features_df.loc[feature, "encode"] = "default"
-for feature in DROP:
-    features_df.loc[feature, "encode"] = "drop"
-for feature in PASSTHROUGH:
-    features_df.loc[feature, "encode"] = "passthrough"
+    for feature in ORIG_FEATURES:
+        features_df.loc[feature, "encode"] = "default"
+    for feature in DROP:
+        features_df.loc[feature, "encode"] = "drop"
+    for feature in PASSTHROUGH:
+        features_df.loc[feature, "encode"] = "passthrough"
+    return features_df

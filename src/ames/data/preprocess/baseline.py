@@ -1,7 +1,41 @@
+import numpy as np
 from sklearn.compose import ColumnTransformer
+from sklearn.compose import TransformedTargetRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
-from ames.data.features import features_df
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
+from ames.data.features import gen_features_df, ORDINAL_MAPPINGS
+
+features_df = gen_features_df()
+drop = features_df.query('encode == "drop"').index
+passthrough = features_df.query('encode == "passthrough"').index
+num = features_df.query('base_type == "num"').index
+cat_nominal = features_df.query('base_type == "cat" and ordinal == False').index
+cat_ordinal = features_df.query('base_type == "cat" and ordinal == True').index
+
+# encode cat nominals with one-hot encoding
+cat_nominal_pipe = Pipeline(
+    [("cat_nominal", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]
+)
+
+# standard scale all numeric features that are not in drop or passthrough
+num_pipe = Pipeline([("num", StandardScaler())])
+
+categories = [ORDINAL_MAPPINGS[f] for f in cat_ordinal]
+cat_ordinal_pipe = Pipeline([("cat_ordinal", OrdinalEncoder(categories=categories))])
+
+encoder = ColumnTransformer(
+    transformers=[
+        ("drop", "drop", drop),
+        ("passthrough", "passthrough", passthrough),
+        ("num", num_pipe, num),
+        ("cat_nominal", cat_nominal_pipe, cat_nominal),
+        ("cat_ordinal", cat_ordinal_pipe, cat_ordinal),
+    ],
+    remainder="drop",
+)
+
+###
 
 num_structural = features_df.query(
     'base_type == "num" and sub_type == "structural"'
@@ -61,7 +95,7 @@ cat_substantive_ordinal_pipe = Pipeline(
     ]
 )
 
-impute_preprocessor = ColumnTransformer(
+imputer = ColumnTransformer(
     transformers=[
         ("num_structural", num_structural_pipe, num_structural),
         ("num_substantive", num_substantive_pipe, num_substantive),
@@ -77,3 +111,22 @@ impute_preprocessor = ColumnTransformer(
     remainder="drop",
     verbose_feature_names_out=False,
 )
+
+
+def gen_pipe(model):
+    return Pipeline(
+        steps=[
+            ("impute", imputer),
+            ("encode", encoder),
+            (
+                "model",
+                TransformedTargetRegressor(
+                    regressor=model,
+                    func=np.log1p,
+                    inverse_func=np.expm1,
+                ),
+            ),
+        ],
+    ).set_output(
+        transform="pandas",
+    )  # key to make the output of each step a pandas DataFrame

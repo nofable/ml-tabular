@@ -1,8 +1,9 @@
 from sklearn.model_selection import cross_val_score, KFold, GridSearchCV
-from ames.data.preprocessing import gen_pipeline
+from ames.data.preprocess.selector import select_pipe
 
 
-def run_cross_val(X, y, pipe, n_splits):
+def run_cross_val(model, X, y, pipe_key, n_splits):
+    pipe = select_pipe(pipe_key)(model)
     cv = KFold(n_splits=n_splits, shuffle=False, random_state=None)
     cv_scores = cross_val_score(
         pipe,
@@ -15,8 +16,8 @@ def run_cross_val(X, y, pipe, n_splits):
     return -cv_scores.mean()
 
 
-def grid_search(model, X, y, param_grid, n_splits):
-    pipe = gen_pipeline(model)
+def grid_search(model, X, y, pipe_key, param_grid, n_splits):
+    pipe = select_pipe(pipe_key)(model)
 
     cv = KFold(n_splits=n_splits, shuffle=False, random_state=None)
 
