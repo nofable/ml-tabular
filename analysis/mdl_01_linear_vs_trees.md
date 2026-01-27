@@ -13,10 +13,10 @@ From initial exploration, we identify that:
 
 | Model      | Commit  | Parameters                              | RMSE               | Preprocessing |
 | ---------- | ------- | --------------------------------------- | ------------------ | ------------- |
-| OLS        | cad86b2 | kfolds=10                               | 41163.10903553459  | Baseline      |
-| Lasso      | cad86b2 | kfolds=10, alpha=0.0012                 | 37830.977006362395 | Baseline      |
-| Ridge      | cad86b2 | kfolds=10, alpha=7                      | 37012.93860590971  | Baseline      |
-| ElasticNet | cad86b2 | alpha=0.72, l1_ratio=1e-11, n_splits=10 | 37417.38550486023  | Baseline      |
+| OLS        | eb4774a | kfolds=10                               | 41163.10903553459  | Baseline      |
+| Lasso      | eb4774a | kfolds=10, alpha=0.0012                 | 37830.977006362395 | Baseline      |
+| Ridge      | eb4774a | kfolds=10, alpha=7                      | 37012.93860590971  | Baseline      |
+| ElasticNet | eb4774a | alpha=0.72, l1_ratio=1e-11, n_splits=10 | 37417.38550486023  | Baseline      |
 
 On this first round of linear model analysis, we see that Ridge performs best.
 
@@ -24,8 +24,6 @@ Results for the Tree based models:
 
 | Model         | Commit  | Parameters                                              | RMSE              | Preprocessing |
 | ------------- | ------- | ------------------------------------------------------- | ----------------- | ------------- |
-| GradientBoost | cad86b2 | kfolds=10,earning_rate=0.2,max_depth=2,n_estimators=500 | 25678.4208011572  | Baseline      |
-| RandomForest  | cad86b2 | kfolds=10,max_depth=11,n_estimators=550                 | 29037.5902418907  | Baseline      |
-| AdaBoost      | cad86b2 | kfolds=10,max_depth=11,n_estimators=550                 | 36936.02394292747 | Baseline      |
-
-On the baseline, we are seeing much better performance from the tree based models, even when there is scaling in the preprocessing.
+| RandomForest  | eb4774a | kfolds=10,max_depth=11,n_estimators=650                 | 29007.59056822583 | Baseline      |
+| GradientBoost | eb4774a | kfolds=10,earning_rate=0.2,max_depth=2,n_estimators=400 | 24713.91727928402 | Baseline      |
+| AdaBoost      | eb4774a | kfolds=10,n_estimators=800,learning_rate=1              | 33986.09533256574 | Baseline      |
