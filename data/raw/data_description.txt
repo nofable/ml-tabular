@@ -297,7 +297,7 @@ BsmtExposure: Refers to walkout or garden level walls
        Gd	Good Exposure
        Av	Average Exposure (split levels or foyers typically score average or above)	
        Mn	Mimimum Exposure
-       No	No Exposure
+       No	No ExposureBsmtUnfSF
        NA	No Basement
 	
 BsmtFinType1: Rating of basement finished area

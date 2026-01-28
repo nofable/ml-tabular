@@ -382,11 +382,11 @@ assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
 # Create a Features Database which can be queried for usage in Column Transformers and elsewhere
 # ---
 # computed: True or False (when not part of the ORIG_FEATURES. eg one hot columns or missing indicators)
-# base_type: "num" or "cat" or "custom"
+# base_type: "num" or "cat"
 # sub_type:  "structural" or "substantive"
 # ordinal: True or False (for base_type "cat" only)
 # has_missing: True or False
-# encode: "default", "drop", "passthrough", "custom"
+# encode: "default", "drop", "passthrough", "custom", "log_scale", "std_scale", "robust_scale", "split", "binary"
 def gen_features_df():
     features_df = pd.DataFrame(
         [],
