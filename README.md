@@ -26,8 +26,9 @@ python -m ipykernel install \
 ```
 
 ## Create CSV for submission
-```python
+```bash
 # Create submission.csv in folder
+conda activate ames
 python ./src/ames/models/best.py
 ```
 

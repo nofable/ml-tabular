@@ -1,9 +1,9 @@
 from sklearn.model_selection import cross_val_score, KFold, GridSearchCV
 
 
-def run_cross_val(model, X, y, preprocessor, n_splits):
+def run_cross_val(model, X, y, preprocessor, cv_params):
     pipe = preprocessor.gen_pipe(model)
-    cv = KFold(n_splits=n_splits, shuffle=False, random_state=None)
+    cv = KFold(**cv_params, shuffle=False, random_state=None)
     cv_scores = cross_val_score(
         pipe,
         X,
@@ -15,11 +15,16 @@ def run_cross_val(model, X, y, preprocessor, n_splits):
     return -cv_scores.mean()
 
 
-def grid_search(model, X, y, preprocessor, param_grid, n_splits):
+def grid_search(
+    model,
+    X,
+    y,
+    preprocessor,
+    param_grid,
+    cv_params,
+):
     pipe = preprocessor.gen_pipe(model)
-
-    cv = KFold(n_splits=n_splits, shuffle=False, random_state=None)
-
+    cv = KFold(**cv_params, shuffle=False, random_state=None)
     search = GridSearchCV(
         pipe,
         param_grid,

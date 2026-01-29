@@ -5,9 +5,7 @@ from ames.data.preprocess.best import BestPreprocessor
 from ames.utils import get_project_root
 
 # best hyperparameters
-LEARNING_RATE = 0.06
-MAX_DEPTH = 3
-N_ESTIMATORS = 850
+best_params = {"learning_rate": 0.06, "max_depth": 3, "n_estimators": 850}
 
 PROJECT_ROOT = get_project_root()
 
@@ -24,9 +22,7 @@ def best():
 
     # configure pipeline
     preprocessor = BestPreprocessor()
-    model = GradientBoostingRegressor(
-        learning_rate=LEARNING_RATE, max_depth=MAX_DEPTH, n_estimators=N_ESTIMATORS
-    )
+    model = GradientBoostingRegressor(**best_params)
     pipe = preprocessor.gen_pipe(model)
 
     # fit pipe on X and logy
