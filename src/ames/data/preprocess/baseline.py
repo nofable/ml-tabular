@@ -8,13 +8,31 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from ames.data.features import gen_features_df, ORDINAL_MAPPINGS
 from ames.data.preprocess.preprocessor import Preprocessor
 
+MISSING_INDICATORS = [
+    "missingindicator_GarageYrBlt",
+    "missingindicator_LotFrontage",
+]
+
 
 class BaselinePreprocessor(Preprocessor):
     def __init__(self):
         self.features_df = gen_features_df()
 
-    def modify(self, data: pd.DataFrame):
-        return data
+        # Added by imp_num_median
+        for feature in MISSING_INDICATORS:
+            self.features_df = pd.concat(
+                [
+                    self.features_df,
+                    pd.DataFrame(
+                        [
+                            # Columns are:  "base_type", "sub_type", "ordinal", "has_missing", "encode"
+                            ["num", "missing_indicator", False, False, "passthrough"],
+                        ],
+                        index=[feature],
+                        columns=self.features_df.columns,
+                    ),
+                ],
+            )
 
     def gen_imputer(self):
         features_df = self.features_df
@@ -37,61 +55,29 @@ class BaselinePreprocessor(Preprocessor):
             'base_type == "cat" and sub_type == "substantive" and ordinal == True'
         ).index
 
-        # Impute missing with 0
-        num_structural_pipe = Pipeline(
-            [("imputer", SimpleImputer(strategy="constant", fill_value=0))]
-        )
-
-        # Impute with median and add indicator feature.
-        num_substantive_pipe = Pipeline(
-            [("imputer", SimpleImputer(strategy="median", add_indicator=True))]
-        )
-
-        # Impute with "NA"
-        cat_structural_pipe = Pipeline(
-            [
-                ("imputer", SimpleImputer(strategy="constant", fill_value="NA")),
-            ]
-        )
-
-        # Impute with "Unknown"
-        cat_substantive_pipe = Pipeline(
-            [
-                ("imputer", SimpleImputer(strategy="constant", fill_value="Unknown")),
-            ]
-        )
-
-        # Impute with "NA"
-        cat_structural_ordinal_pipe = Pipeline(
-            [
-                ("imputer", SimpleImputer(strategy="constant", fill_value="NA")),
-            ]
-        )
-
-        # Impute with Most Frequent value
-        cat_substantive_ordinal_pipe = Pipeline(
-            [
-                (
-                    "imputer",
-                    SimpleImputer(strategy="most_frequent", add_indicator=True),
-                ),
-            ]
+        imp_num_const = SimpleImputer(strategy="constant", fill_value=0)
+        imp_num_median = SimpleImputer(strategy="median", add_indicator=True)
+        imp_cat_na = SimpleImputer(strategy="constant", fill_value="NA")
+        imp_cat_unknown = SimpleImputer(strategy="constant", fill_value="Unknown")
+        imp_cat_ord_na = SimpleImputer(strategy="constant", fill_value="NA")
+        imp_cat_ord_most_frequent = SimpleImputer(
+            strategy="most_frequent", add_indicator=True
         )
 
         return ColumnTransformer(
             transformers=[
-                ("num_structural", num_structural_pipe, num_structural),
-                ("num_substantive", num_substantive_pipe, num_substantive),
-                ("cat_structural", cat_structural_pipe, cat_structural),
-                ("cat_substantive", cat_substantive_pipe, cat_substantive),
+                ("num_structural", imp_num_const, num_structural),
+                ("num_substantive", imp_num_median, num_substantive),
+                ("cat_structural", imp_cat_na, cat_structural),
+                ("cat_substantive", imp_cat_unknown, cat_substantive),
                 (
                     "cat_structural_ordinal",
-                    cat_structural_ordinal_pipe,
+                    imp_cat_ord_na,
                     cat_structural_ordinal,
                 ),
                 (
                     "cat_substantive_ordinal",
-                    cat_substantive_ordinal_pipe,
+                    imp_cat_ord_most_frequent,
                     cat_substantive_ordinal,
                 ),
             ],
@@ -101,39 +87,30 @@ class BaselinePreprocessor(Preprocessor):
 
     def gen_encoder(self):
         features_df = self.features_df
+
         drop = features_df.query('encode == "drop"').index
         passthrough = features_df.query('encode == "passthrough"').index
-        num = features_df.query('base_type == "num"').index
+        std_scale_cols = features_df.query(
+            'base_type == "num" and encode == "std_scale"'
+        ).index
         cat_nominal = features_df.query('base_type == "cat" and ordinal == False').index
         cat_ordinal = features_df.query('base_type == "cat" and ordinal == True').index
 
-        # encode cat nominals with one-hot encoding
-        cat_nominal_pipe = Pipeline(
-            [
-                (
-                    "cat_nominal",
-                    OneHotEncoder(handle_unknown="ignore", sparse_output=False),
-                )
-            ]
-        )
-
-        # standard scale all numeric features that are not in drop or passthrough
-        num_pipe = Pipeline([("num", StandardScaler())])
-
+        std_scaler = StandardScaler()
+        one_hot = OneHotEncoder(handle_unknown="ignore", sparse_output=False)
         categories = [ORDINAL_MAPPINGS[f] for f in cat_ordinal]
-        cat_ordinal_pipe = Pipeline(
-            [("cat_ordinal", OrdinalEncoder(categories=categories))]
-        )
+        cat_ord = OrdinalEncoder(categories=categories)
 
         return ColumnTransformer(
             transformers=[
                 ("drop", "drop", drop),
                 ("passthrough", "passthrough", passthrough),
-                ("num", num_pipe, num),
-                ("cat_nominal", cat_nominal_pipe, cat_nominal),
-                ("cat_ordinal", cat_ordinal_pipe, cat_ordinal),
+                ("std_scaler", std_scaler, std_scale_cols),
+                ("cat_nominal", one_hot, cat_nominal),
+                ("cat_ordinal", cat_ord, cat_ordinal),
             ],
             remainder="drop",
+            verbose_feature_names_out=False,
         )
 
     def gen_pipe(self, model):

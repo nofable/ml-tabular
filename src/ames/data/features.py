@@ -111,7 +111,6 @@ ORIG_ALL_NUM = [
     "MasVnrArea",
     "MiscVal",
     "MoSold",
-    "MSSubClass",
     "OpenPorchSF",
     "OverallCond",
     "OverallQual",
@@ -160,6 +159,7 @@ ORIG_ALL_CAT = [
     "LotShape",
     "MasVnrType",
     "MiscFeature",
+    "MSSubClass",
     "MSZoning",
     "Neighborhood",
     "PavedDrive",
@@ -329,19 +329,8 @@ ORDINAL = [
     "Utilities",
 ]
 
-# Added by the impute
-MISSING_INDICATORS = [
-    "missingindicator_GarageYrBlt",
-    "missingindicator_LotFrontage",
-]
-
 # Encode directives
-DROP = ["Id"]
-
-PASSTHROUGH = [
-    "missingindicator_GarageYrBlt",
-    "missingindicator_LotFrontage",
-]
+DROP = ["Id", "MoSold"]
 
 # Repeated ordinal orderings
 FIVE_PART_RATING = ["Po", "Fa", "TA", "Gd", "Ex"]
@@ -373,7 +362,6 @@ ORDINAL_VALUES = list(ORDINAL_MAPPINGS.values())
 
 assert set(ORIG_FEATURES) == set(ORIG_ALL_CAT).union(set(ORIG_ALL_NUM))
 assert set(ORIG_ALL_CAT).intersection(set(ORIG_ALL_NUM)) == set()
-print(set(ORIG_FEATURES).difference(set(STRUCTURAL).union(set(SUBSTANTIVE))))
 assert set(ORIG_FEATURES) == set(STRUCTURAL).union(set(SUBSTANTIVE))
 assert set(STRUCTURAL).intersection(set(SUBSTANTIVE)) == set()
 assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
@@ -381,17 +369,15 @@ assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
 
 # Create a Features Database which can be queried for usage in Column Transformers and elsewhere
 # ---
-# computed: True or False (when not part of the ORIG_FEATURES. eg one hot columns or missing indicators)
 # base_type: "num" or "cat"
-# sub_type:  "structural" or "substantive"
+# sub_type:  "structural" or "substantive" or "missing_indicator"
 # ordinal: True or False (for base_type "cat" only)
 # has_missing: True or False
-# encode: "default", "drop", "passthrough", "custom", "log_scale", "std_scale", "robust_scale", "split", "binary"
+# encode: "drop", "passthrough", "log_scale", "std_scale", "robust_scale", "split", "binary"
 def gen_features_df():
     features_df = pd.DataFrame(
         [],
         columns=[
-            "computed",
             "base_type",
             "sub_type",
             "ordinal",
@@ -400,10 +386,6 @@ def gen_features_df():
         ],
         index=ORIG_FEATURES,
     )
-    for feature in ORIG_FEATURES:
-        features_df.loc[feature, "computed"] = False
-    for feature in MISSING_INDICATORS:
-        features_df.loc[feature, "computed"] = True
 
     for feature in ORIG_ALL_CAT:
         features_df.loc[feature, "base_type"] = "cat"
@@ -426,9 +408,7 @@ def gen_features_df():
         features_df.loc[feature, "ordinal"] = False
 
     for feature in ORIG_FEATURES:
-        features_df.loc[feature, "encode"] = "default"
+        features_df.loc[feature, "encode"] = "std_scale"
     for feature in DROP:
         features_df.loc[feature, "encode"] = "drop"
-    for feature in PASSTHROUGH:
-        features_df.loc[feature, "encode"] = "passthrough"
     return features_df
