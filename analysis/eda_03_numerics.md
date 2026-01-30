@@ -119,13 +119,20 @@ Let's go through each numerical feature and set out our initial scaling strategy
 
 If we now group these into categories we get:
 
-- Drop: Id, MiscVal, MoSold, YrSold
-- LogScaler: 1stFlrSF, GrLivArea, LotArea, LotFrontage
-- StandardScaler
+- Drop: 
+  - Id, MiscVal, MoSold, YrSold
+- LogScaler:
+  - 1stFlrSF, GrLivArea, LotArea, LotFrontage
+- StandardScaler:
+  - BedroomAbvGr, BsmtFullBath, BsmtHalfBath, Fireplaces, FullBath, GarageCars, GarageYrBlt, HalfBath, KitchenAbvGr, OverallCond, OverallQual, TotRmsAbvGrd, YearBuilt,YearRemodAdd
 - RobustScaler
+  - BsmtUnfSF
 - Make Binary. "HasFeature"
+  - 3SsnPorch, BsmtFinSF2, LowQualFinSF, PoolArea
 - Split into "HasFeature" flag and "FeatureSF". Then StandardScaler.
-- Turn to categorical. one-hot encode. 
+  - 2ndFlrSF, BsmtFinSF1, EnclosedPorch, GarageArea, MasVnrArea, OpenPorchSF, ScreenPorch, TotalBsmtSF, WoodDeckSF
+- Turn to categorical. one-hot encode.
+  - MSSubClass 
 
 With these heuristics:
 - Sparse & low correlation -> binary

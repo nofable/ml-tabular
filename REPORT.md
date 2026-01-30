@@ -1,6 +1,10 @@
 # Project Report
 
-I chose the [Kaggle Ames House Prices](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) project in order to learn about sklearn and "classic ML" on tabular datasets. My personal goal was to carry out a full ML analysis project and learn how to train linear and tree based models.
+## Summary
+
+In this project, I built a full end-to-end machine learning pipeline on the [Kaggle Ames House Prices](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques) dataset.
+Using careful feature engineering and Gradient Boosting, I achieved a leaderboard score of 0.13339 (top ~2k).
+The main focus was learning classical ML workflows on tabular data rather than leaderboard chasing.
 
 ## Evaluation
 
@@ -14,17 +18,9 @@ I chose the [Kaggle Ames House Prices](https://www.kaggle.com/competitions/house
 ## Analysis
 
 ### EDA
-I started with an Exploratory Data Analysis (EDA) checklist:
-- I did hygiene checks on the training and test datasets
-- I investigated missing values in both datasets
-- I investigated sparse features in both datasets
-- I analysed the numeric features in both datasets
-- I analysed the categorical features in both datasets
-- I analysed the target feature SalePrice
-- I analysed feature<>feature correlation in both datasets
-- I analysed feature<>target correlation in training dataset
+I started with an Exploratory Data Analysis (EDA) checklist. EDA focused on missingness, sparsity, feature correlations, and target distribution — with the goal of informing imputation and scaling decisions.
 
-Here are some interesting findings from EDA.
+Here are some interesting findings.
 
 #### Hygiene checks
 The datasets are in good condition. Their columns match (apart from the target `SalePrice`), and there is a good description in the documentation for almost all of the features. 
@@ -39,6 +35,16 @@ This led me to starting an imputation strategy for all features, categorising al
 1. `numeric` or `categorical`
 2. `structural` (missing=non-existent. eg. `PoolArea`) or `substantive` (missing=unknown. eg. `LotArea`)
 3. `ordinal` or `nominal` for `categorical` features.
+
+I have not included all the ordinal encodings, but one example is the following:
+- Ex Excellent
+- Gd Good
+- TA Typical - slight dampness allowed
+- Fa Fair - dampness or some cracking or settling
+- Po Poor - Severe cracking, settling, or wetness
+- NA No Basement
+
+It is clear that ordinality can be inferred from the categories.
 
 #### Imputation strategy
 At this point, I created a feature descriptor database in `src/ames/data/features.py` to capture the different classes of feature outlined above. Here is a view of it in a table:
@@ -144,7 +150,7 @@ This next image shows a visual-check overview of how each feature scatterplots w
   
 <img src="./media/feature_to_target_scatters.png" />
 
-The following image shows the top Mutual Information scores for numerics features against `SalePrice`. Again we can see some familiar features topping the list. Mutual information is really interesting since it can find non-linear information by using density and projection.
+The following image shows the top Mutual Information scores for numerics features against `SalePrice`. Again we can see some familiar features topping the list. Mutual Information captures both linear and non-linear dependency by estimating how much knowing one variable reduces uncertainty about the other.
 <img src="./media/num2target_top_20_mi.png" />
 
 #### Categorical feature correlation
@@ -302,7 +308,7 @@ SimpleImputer(strategy="most_frequent", add_indicator=True)
 ```
 
 #### Baseline results
-With some rough grid search for hyperparameters, these were the initial baseline results with `cv_params = {"n_splits": 10}` and commit short hash `50f281f`:
+With some rough grid search for hyperparameters, these were the initial baseline results with `cv_params = {"n_splits": 10}` and commit short hash `19affe6`:
 | Model                        | Hyperparameters                                               | RMSE      |
 | ---------------------------- | ------------------------------------------------------------- | --------- |
 | Ordinary Least Squares (OLS) | n/a                                                           | 40986.264 |
@@ -324,7 +330,7 @@ I was curious if I could get the Ridge model working better if scaling of featur
 This experiment was to implement custom scaling as described above, for all numeric features to improve linear models.
 As expected, we observe strong improvement in the Ridge model, but no improvement in the GradientBoost.
 
-commit short hash `50f281f`:
+commit short hash `19affe6`:
 | Model         | Preprocessor | Hyperparameters                                               | RMSE      |
 | ------------- | ------------ | ------------------------------------------------------------- | --------- |
 | Ridge         | Baseline     | `{"alpha": 1}`                                                | 37591.717 |
@@ -335,14 +341,14 @@ commit short hash `50f281f`:
 At this point, I decided to move forward just with GradientBoost.
 
 #### Ablation
-I attempted a number of different ablation strategies with GradientBoost and couldn't improve on the score. It seems that GradientBoost doesn't benefit from any ablation.
+I attempted a number of different ablation strategies with GradientBoost and couldn't improve on the score. In practice, Gradient Boosting proved robust to feature ablation; removing correlated or weak features did not improve validation RMSE.
 
 #### Computed features
 In this experiment, I introduce 2 new features:
 - Total square footage: `TotalSF = 1stFlrSF + 2ndFlrSF + TotalBsmtSF`
 Square footage per room above ground: `SqftPerRmAbvGr = TotalSF / (TotRmsAbvGrd + FullBath)`
 
-commit short hash `50f281f`:
+commit short hash `19affe6`:
 | Model         | Preprocessor | Hyperparameters                                               | RMSE      |
 | ------------- | ------------ | ------------------------------------------------------------- | --------- |
 | GradientBoost | Baseline     | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 24426.307 |
@@ -382,4 +388,11 @@ I learned a huge amount on this project. Beforehand I had never run any ML model
 - Hyperparameter tuning
 - Cross Validation
 
-Next steps for me are to try out time-series datasets, convolution networks, and natural language processing.
+The biggest surprise was how much time I had to spent on preprocessing compared to running model. Perhaps 70% of the time spent was in EDA and preprocessing.
+
+If i was to take this further I might look into:
+- XGBoost / LightGBM
+- Target encoding for Neighborhood
+- Bayesian hyperparameter search
+- Out-of-fold stacking
+- SHAP for interpretability

@@ -3,6 +3,8 @@
 Project to compete in [Kaggle Ames House Prices](https://www.kaggle.com/competitions/house-prices-advanced-regression-techniques).
 1 entry. Scored 0.13339. 1964 on Leaderboard.
 
+[Final Report](./REPORT.md)
+
 ## Setup
 
 **Create and activate the Conda environment:**
