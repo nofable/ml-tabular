@@ -260,54 +260,6 @@ SUBSTANTIVE = [
     "YrSold",
 ]
 
-# No missing values across training and test data
-NO_MISSING = [
-    "1stFlrSF",
-    "2ndFlrSF",
-    "3SsnPorch",
-    "BedroomAbvGr",
-    "BldgType",
-    "CentralAir",
-    "Condition1",
-    "Condition2",
-    "EnclosedPorch",
-    "ExterCond",
-    "ExterQual",
-    "Fireplaces",
-    "Foundation",
-    "FullBath",
-    "GrLivArea",
-    "HalfBath",
-    "HeatingQC",
-    "HouseStyle",
-    "Id",
-    "KitchenAbvGr",
-    "LandContour",
-    "LandSlope",
-    "LotArea",
-    "LotConfig",
-    "LotShape",
-    "LowQualFinSF",
-    "MiscVal",
-    "MoSold",
-    "MSSubClass",
-    "Neighborhood",
-    "OpenPorchSF",
-    "OverallCond",
-    "OverallQual",
-    "PoolArea",
-    "RoofMatl",
-    "RoofStyle",
-    "SaleCondition",
-    "ScreenPorch",
-    "Street",
-    "TotRmsAbvGrd",
-    "WoodDeckSF",
-    "YearBuilt",
-    "YearRemodAdd",
-    "YrSold",
-]
-
 ORDINAL = [
     "BsmtCond",
     "BsmtExposure",
@@ -372,7 +324,6 @@ assert set(ORDINAL) == set(ORDINAL_MAPPINGS.keys())
 # base_type: "num" or "cat"
 # sub_type:  "structural" or "substantive" or "missing_indicator"
 # ordinal: True or False (for base_type "cat" only)
-# has_missing: True or False
 # encode: "drop", "passthrough", "log_scale", "std_scale", "robust_scale", "split", "binary"
 def gen_features_df():
     features_df = pd.DataFrame(
@@ -381,7 +332,6 @@ def gen_features_df():
             "base_type",
             "sub_type",
             "ordinal",
-            "has_missing",
             "encode",
         ],
         index=ORIG_FEATURES,
@@ -396,11 +346,6 @@ def gen_features_df():
         features_df.loc[feature, "sub_type"] = "structural"
     for feature in SUBSTANTIVE:
         features_df.loc[feature, "sub_type"] = "substantive"
-
-    for feature in NO_MISSING:
-        features_df.loc[feature, "has_missing"] = False
-    for feature in set(ORIG_FEATURES).difference(set(NO_MISSING)):
-        features_df.loc[feature, "has_missing"] = True
 
     for feature in ORDINAL:
         features_df.loc[feature, "ordinal"] = True

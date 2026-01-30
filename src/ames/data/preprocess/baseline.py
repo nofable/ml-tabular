@@ -25,8 +25,8 @@ class BaselinePreprocessor(Preprocessor):
                     self.features_df,
                     pd.DataFrame(
                         [
-                            # Columns are:  "base_type", "sub_type", "ordinal", "has_missing", "encode"
-                            ["num", "missing_indicator", False, False, "passthrough"],
+                            # Columns are:  "base_type", "sub_type", "ordinal", "encode"
+                            ["num", "missing_indicator", False, "passthrough"],
                         ],
                         index=[feature],
                         columns=self.features_df.columns,

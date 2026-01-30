@@ -53,14 +53,14 @@ def add_features(df: pd.DataFrame):
 class BestPreprocessor(Preprocessor):
     def __init__(self):
         self.features_df = gen_features_df()
-        # Columns are:  "base_type", "sub_type", "ordinal", "has_missing", "encode"
+        # Columns are:  "base_type", "sub_type", "ordinal",  "encode"
         self.features_df = pd.concat(
             [
                 self.features_df,
                 pd.DataFrame(
                     [
-                        ["num", "substantive", False, False, "std_scale"],
-                        ["num", "substantive", False, False, "std_scale"],
+                        ["num", "substantive", False, "std_scale"],
+                        ["num", "substantive", False, "std_scale"],
                     ],
                     index=["TotalSF", "SqftPerRmAbvGr"],
                     columns=self.features_df.columns,
@@ -75,7 +75,7 @@ class BestPreprocessor(Preprocessor):
                     self.features_df,
                     pd.DataFrame(
                         [
-                            ["num", "structural", False, False, "passthrough"],
+                            ["num", "structural", False, "passthrough"],
                         ],
                         index=[has_key],
                         columns=self.features_df.columns,
@@ -92,8 +92,8 @@ class BestPreprocessor(Preprocessor):
                     self.features_df,
                     pd.DataFrame(
                         [
-                            ["num", "structural", False, False, "passthrough"],
-                            ["num", "structural", False, False, "std_scale"],
+                            ["num", "structural", False, "passthrough"],
+                            ["num", "structural", False, "std_scale"],
                         ],
                         index=[has_key, split_key],
                         columns=self.features_df.columns,

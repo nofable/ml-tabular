@@ -43,88 +43,88 @@ This led me to starting an imputation strategy for all features, categorising al
 #### Imputation strategy
 At this point, I created a feature descriptor database in `src/ames/data/features.py` to capture the different classes of feature outlined above. Here is a view of it in a table:
 
-|               | base_type | sub_type    | ordinal | has_missing |
-| :------------ | :-------- | :---------- | :------ | :---------- |
-| 1stFlrSF      | num       | substantive | False   | False       |
-| 2ndFlrSF      | num       | structural  | False   | False       |
-| 3SsnPorch     | num       | structural  | False   | False       |
-| Alley         | cat       | structural  | False   | True        |
-| BedroomAbvGr  | num       | substantive | False   | False       |
-| BldgType      | cat       | substantive | False   | False       |
-| BsmtCond      | cat       | structural  | True    | True        |
-| BsmtExposure  | cat       | structural  | True    | True        |
-| BsmtFinSF1    | num       | structural  | False   | True        |
-| BsmtFinSF2    | num       | structural  | False   | True        |
-| BsmtFinType1  | cat       | structural  | True    | True        |
-| BsmtFinType2  | cat       | structural  | True    | True        |
-| BsmtFullBath  | num       | substantive | False   | True        |
-| BsmtHalfBath  | num       | substantive | False   | True        |
-| BsmtQual      | cat       | structural  | True    | True        |
-| BsmtUnfSF     | num       | structural  | False   | True        |
-| CentralAir    | cat       | substantive | False   | False       |
-| Condition1    | cat       | structural  | False   | False       |
-| Condition2    | cat       | structural  | False   | False       |
-| Electrical    | cat       | substantive | False   | True        |
-| EnclosedPorch | num       | structural  | False   | False       |
-| ExterCond     | cat       | substantive | True    | False       |
-| Exterior1st   | cat       | substantive | False   | True        |
-| Exterior2nd   | cat       | substantive | False   | True        |
-| ExterQual     | cat       | substantive | True    | False       |
-| Fence         | cat       | structural  | False   | True        |
-| FireplaceQu   | cat       | structural  | True    | True        |
-| Fireplaces    | num       | structural  | False   | False       |
-| Foundation    | cat       | substantive | False   | False       |
-| FullBath      | num       | substantive | False   | False       |
-| Functional    | cat       | substantive | True    | True        |
-| GarageArea    | num       | structural  | False   | True        |
-| GarageCars    | num       | structural  | False   | True        |
-| GarageCond    | cat       | structural  | True    | True        |
-| GarageFinish  | cat       | structural  | True    | True        |
-| GarageQual    | cat       | structural  | True    | True        |
-| GarageType    | cat       | structural  | False   | True        |
-| GarageYrBlt   | num       | substantive | False   | True        |
-| GrLivArea     | num       | substantive | False   | False       |
-| HalfBath      | num       | substantive | False   | False       |
-| Heating       | cat       | substantive | False   | True        |
-| HeatingQC     | cat       | substantive | True    | False       |
-| HouseStyle    | cat       | substantive | False   | False       |
-| Id            | num       | substantive | False   | False       |
-| KitchenAbvGr  | num       | substantive | False   | False       |
-| KitchenQual   | cat       | substantive | True    | True        |
-| LandContour   | cat       | substantive | False   | False       |
-| LandSlope     | cat       | substantive | True    | False       |
-| LotArea       | num       | substantive | False   | False       |
-| LotConfig     | cat       | substantive | False   | False       |
-| LotFrontage   | num       | substantive | False   | True        |
-| LotShape      | cat       | substantive | False   | False       |
-| LowQualFinSF  | num       | substantive | False   | False       |
-| MasVnrArea    | num       | structural  | False   | True        |
-| MasVnrType    | cat       | structural  | False   | True        |
-| MiscFeature   | cat       | structural  | False   | True        |
-| MiscVal       | num       | structural  | False   | False       |
-| MoSold        | num       | substantive | False   | False       |
-| MSSubClass    | cat       | substantive | False   | False       |
-| MSZoning      | cat       | substantive | False   | True        |
-| Neighborhood  | cat       | substantive | False   | False       |
-| OpenPorchSF   | num       | structural  | False   | False       |
-| OverallCond   | num       | substantive | False   | False       |
-| OverallQual   | num       | substantive | False   | False       |
-| PavedDrive    | cat       | substantive | True    | True        |
-| PoolArea      | num       | structural  | False   | False       |
-| PoolQC        | cat       | structural  | True    | True        |
-| RoofMatl      | cat       | substantive | False   | False       |
-| RoofStyle     | cat       | substantive | False   | False       |
-| SaleCondition | cat       | substantive | False   | False       |
-| SaleType      | cat       | substantive | False   | True        |
-| ScreenPorch   | num       | structural  | False   | False       |
-| Street        | cat       | substantive | False   | False       |
-| TotalBsmtSF   | num       | structural  | False   | True        |
-| TotRmsAbvGrd  | num       | substantive | False   | False       |
-| Utilities     | cat       | substantive | True    | True        |
-| WoodDeckSF    | num       | structural  | False   | False       |
-| YearBuilt     | num       | substantive | False   | False       |
-| YearRemodAdd  | num       | structural  | False   | False       |
-| YrSold        | num       | substantive | False   | False       |
+|               | base_type | sub_type    | ordinal |
+| :------------ | :-------- | :---------- | :------ |
+| 1stFlrSF      | num       | substantive | False   |
+| 2ndFlrSF      | num       | structural  | False   |
+| 3SsnPorch     | num       | structural  | False   |
+| Alley         | cat       | structural  | False   |
+| BedroomAbvGr  | num       | substantive | False   |
+| BldgType      | cat       | substantive | False   |
+| BsmtCond      | cat       | structural  | True    |
+| BsmtExposure  | cat       | structural  | True    |
+| BsmtFinSF1    | num       | structural  | False   |
+| BsmtFinSF2    | num       | structural  | False   |
+| BsmtFinType1  | cat       | structural  | True    |
+| BsmtFinType2  | cat       | structural  | True    |
+| BsmtFullBath  | num       | substantive | False   |
+| BsmtHalfBath  | num       | substantive | False   |
+| BsmtQual      | cat       | structural  | True    |
+| BsmtUnfSF     | num       | structural  | False   |
+| CentralAir    | cat       | substantive | False   |
+| Condition1    | cat       | structural  | False   |
+| Condition2    | cat       | structural  | False   |
+| Electrical    | cat       | substantive | False   |
+| EnclosedPorch | num       | structural  | False   |
+| ExterCond     | cat       | substantive | True    |
+| Exterior1st   | cat       | substantive | False   |
+| Exterior2nd   | cat       | substantive | False   |
+| ExterQual     | cat       | substantive | True    |
+| Fence         | cat       | structural  | False   |
+| FireplaceQu   | cat       | structural  | True    |
+| Fireplaces    | num       | structural  | False   |
+| Foundation    | cat       | substantive | False   |
+| FullBath      | num       | substantive | False   |
+| Functional    | cat       | substantive | True    |
+| GarageArea    | num       | structural  | False   |
+| GarageCars    | num       | structural  | False   |
+| GarageCond    | cat       | structural  | True    |
+| GarageFinish  | cat       | structural  | True    |
+| GarageQual    | cat       | structural  | True    |
+| GarageType    | cat       | structural  | False   |
+| GarageYrBlt   | num       | substantive | False   |
+| GrLivArea     | num       | substantive | False   |
+| HalfBath      | num       | substantive | False   |
+| Heating       | cat       | substantive | False   |
+| HeatingQC     | cat       | substantive | True    |
+| HouseStyle    | cat       | substantive | False   |
+| Id            | num       | substantive | False   |
+| KitchenAbvGr  | num       | substantive | False   |
+| KitchenQual   | cat       | substantive | True    |
+| LandContour   | cat       | substantive | False   |
+| LandSlope     | cat       | substantive | True    |
+| LotArea       | num       | substantive | False   |
+| LotConfig     | cat       | substantive | False   |
+| LotFrontage   | num       | substantive | False   |
+| LotShape      | cat       | substantive | False   |
+| LowQualFinSF  | num       | substantive | False   |
+| MasVnrArea    | num       | structural  | False   |
+| MasVnrType    | cat       | structural  | False   |
+| MiscFeature   | cat       | structural  | False   |
+| MiscVal       | num       | structural  | False   |
+| MoSold        | num       | substantive | False   |
+| MSSubClass    | cat       | substantive | False   |
+| MSZoning      | cat       | substantive | False   |
+| Neighborhood  | cat       | substantive | False   |
+| OpenPorchSF   | num       | structural  | False   |
+| OverallCond   | num       | substantive | False   |
+| OverallQual   | num       | substantive | False   |
+| PavedDrive    | cat       | substantive | True    |
+| PoolArea      | num       | structural  | False   |
+| PoolQC        | cat       | structural  | True    |
+| RoofMatl      | cat       | substantive | False   |
+| RoofStyle     | cat       | substantive | False   |
+| SaleCondition | cat       | substantive | False   |
+| SaleType      | cat       | substantive | False   |
+| ScreenPorch   | num       | structural  | False   |
+| Street        | cat       | substantive | False   |
+| TotalBsmtSF   | num       | structural  | False   |
+| TotRmsAbvGrd  | num       | substantive | False   |
+| Utilities     | cat       | substantive | True    |
+| WoodDeckSF    | num       | structural  | False   |
+| YearBuilt     | num       | substantive | False   |
+| YearRemodAdd  | num       | structural  | False   |
+| YrSold        | num       | substantive | False   |
 
 #### Numeric feature correlation
 The next step was to explore numeric feature<->feature correlation and feature<->target correlation.
@@ -257,10 +257,77 @@ In this project I wanted to explore both linear and tree-based models. Linear mo
 - Categorical in disguise -> one-hot
 
 ## Modelling
+With the EDA complete, my next step was to choose some models and establish baselines.
+### Choose models
+I chose this project to explore linear and tree-based models. The models that I want to evaluate are the following:
+
+| Base Type | Model                        | Reason                                                                                           |
+| --------- | ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| Linear    | Ordinary Least Squares (OLS) | Rough baseline, zero-cost training                                                               |
+| Linear    | Lasso                        | See how it compares with OLS                                                                     |
+| Linear    | Ridge                        | L2 regularization could work well with this dataset                                              |
+| Linear    | ElasticNet                   | Curious how this would compare against Lasso and Ridge                                           |
+| Tree      | RandomForest                 | Get a baseline for how tree models cope with this dataset                                        |
+| Tree      | GradientBoost                | Compare against RandomForest. Could the shallow tree depth be stronger against overfitting here? |
+| Tree      | AdaBoost                     | Comparison to other tree-based models                                                            |
+
+### Setup decisions
+- Use sklearn Pipeline to avoid gotchas with preprocessing.
+- Use Cross Validation to avoid overfitting. Use `n_splits=10` as a reasonable default.
+- Use manual Grid Search to find hyperparameter ranges. This avoid introducing complex deps.
+
 ### Establishing a baseline
+The next step is to establish a baseline pipeline, that does imputing, encoding, and modelling.
+My decision for the baseline was to:
+- Drop `Id`, `MoSold`
+- Impute all features' missing values
+- StandardScaler all numeric features
+- OneHotEncoder all categorical nominal features
+- OrdinalEncode all categorical ordinal features
+
+My baseline imputation strategy was as follows:
+```python
+# numeric structural
+SimpleImputer(strategy="constant", fill_value=0)
+# numeric substantive
+SimpleImputer(strategy="median", add_indicator=True)
+# categorical structural
+SimpleImputer(strategy="constant", fill_value="NA")
+# categorical substantive
+SimpleImputer(strategy="constant", fill_value="Unknown")
+# categorical ordinal structural
+SimpleImputer(strategy="constant", fill_value="NA")
+# categorical ordinal substantive
+SimpleImputer(strategy="most_frequent", add_indicator=True)
+```
+
+#### Baseline results
+With some rough grid search for hyperparameters, these were the initial baseline results with `cv_params = {"n_splits": 10}` and commit short hash `dc6baa9`:
+| Model                        | Hyperparameters                                               | RMSE      |
+| ---------------------------- | ------------------------------------------------------------- | --------- |
+| Ordinary Least Squares (OLS) | n/a                                                           | 40986.264 |
+| Lasso                        | `{"alpha": 0.01}`                                             | 42407.552 |
+| Ridge                        | `{"alpha": 1}`                                                | 37591.717 |
+| ElasticNet                   | `{"l1_ratio": 1e-7,"alpha": 1}`                               | 37825.401 |
+| RandomForest                 | `{"n_estimators": 600, "max_depth": 11}`                      | 28678.285 |
+| GradientBoost                | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 24304.668 |
+| AdaBoost                     | `{"n_estimators": 650, "learning_rate": 1}`                   | 33985.588 |
+
+We can see that GradientBoost outperforms all other models, and the linear models perform worse than the tree-based models on the baseline pipeline.
+
+At this stage, I decided to move forward with Ridge, RandomForest & GradientBoost.
+
+I was curious if I could get the Ridge model working better if scaling of features was tuned.
 
 ### Feature Engineering
+#### Custom scaling
+Baseline Ridge score: 37591.71719851532
+Scaler Ridge score: 32298.802486512413
+Baseline GradientBoost score: 24437.498658920493
+Scaler GradientBoost score: 24877.338250462388
 #### Computed features
 #### Ablation
+
+### Final tuning
 
 
