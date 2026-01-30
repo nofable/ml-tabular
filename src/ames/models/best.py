@@ -1,11 +1,11 @@
 import pandas as pd
 import numpy as np
 from sklearn.ensemble import GradientBoostingRegressor
-from ames.data.preprocess.best import BestPreprocessor
+from ames.data.preprocess.computed import ComputedPreprocessor
 from ames.utils import get_project_root
 
 # best hyperparameters
-best_params = {"learning_rate": 0.06, "max_depth": 3, "n_estimators": 850}
+best_params = {"learning_rate": 0.2, "max_depth": 2, "n_estimators": 500}
 
 PROJECT_ROOT = get_project_root()
 
@@ -21,7 +21,7 @@ def best():
     logy = np.log1p(y)
 
     # configure pipeline
-    preprocessor = BestPreprocessor()
+    preprocessor = ComputedPreprocessor()
     model = GradientBoostingRegressor(**best_params)
     pipe = preprocessor.gen_pipe(model)
 

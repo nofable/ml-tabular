@@ -13,44 +13,16 @@ from sklearn.preprocessing import (
 from ames.data.features import gen_features_df, ORDINAL_MAPPINGS
 from ames.data.preprocess.preprocessor import Preprocessor
 
-BINARY = ["3SsnPorch", "BsmtFinSF2", "LowQualFinSF", "PoolArea"]
-LOG_SCALE = ["1stFlrSF", "GrLivArea", "LotArea", "LotFrontage"]
-SPLIT = [
-    "2ndFlrSF",
-    "BsmtFinSF1",
-    "EnclosedPorch",
-    "GarageArea",
-    "MasVnrArea",
-    "OpenPorchSF",
-    "ScreenPorch",
-    "TotalBsmtSF",
-    "WoodDeckSF",
-]
-
 
 # Custom Transformer to add in new features
 def add_features(df: pd.DataFrame):
     data = df.copy()
     data["TotalSF"] = data["1stFlrSF"] + data["2ndFlrSF"] + data["TotalBsmtSF"]
     data["SqftPerRmAbvGr"] = data["TotalSF"] / (data["TotRmsAbvGrd"] + data["FullBath"])
-
-    for feature in BINARY:
-        has_key = f"has_{feature}"
-        data[feature].fillna(0, inplace=True)
-        data[has_key] = (data[feature] != 0).astype(int)
-        data.drop(feature, axis=1, inplace=True)
-
-    for feature in SPLIT:
-        has_key = f"has_{feature}"
-        split_key = f"split_{feature}"
-        data[feature].fillna(0, inplace=True)
-        data[has_key] = (data[feature] != 0).astype(int)
-        data[split_key] = data[feature]
-        data.drop(feature, axis=1, inplace=True)
     return data
 
 
-class BestPreprocessor(Preprocessor):
+class ComputedPreprocessor(Preprocessor):
     def __init__(self):
         self.features_df = gen_features_df()
         # Columns are:  "base_type", "sub_type", "ordinal",  "encode"
@@ -67,40 +39,6 @@ class BestPreprocessor(Preprocessor):
                 ),
             ],
         )
-
-        for feature in BINARY:
-            has_key = f"has_{feature}"
-            self.features_df = pd.concat(
-                [
-                    self.features_df,
-                    pd.DataFrame(
-                        [
-                            ["num", "structural", False, "passthrough"],
-                        ],
-                        index=[has_key],
-                        columns=self.features_df.columns,
-                    ),
-                ],
-            )
-            self.features_df.drop(feature, inplace=True)
-
-        for feature in SPLIT:
-            has_key = f"has_{feature}"
-            split_key = f"split_{feature}"
-            self.features_df = pd.concat(
-                [
-                    self.features_df,
-                    pd.DataFrame(
-                        [
-                            ["num", "structural", False, "passthrough"],
-                            ["num", "structural", False, "std_scale"],
-                        ],
-                        index=[has_key, split_key],
-                        columns=self.features_df.columns,
-                    ),
-                ],
-            )
-            self.features_df.drop(feature, inplace=True)
 
     def gen_imputer(self):
         features_df = self.features_df

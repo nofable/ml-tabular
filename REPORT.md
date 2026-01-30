@@ -302,7 +302,7 @@ SimpleImputer(strategy="most_frequent", add_indicator=True)
 ```
 
 #### Baseline results
-With some rough grid search for hyperparameters, these were the initial baseline results with `cv_params = {"n_splits": 10}` and commit short hash `dc6baa9`:
+With some rough grid search for hyperparameters, these were the initial baseline results with `cv_params = {"n_splits": 10}` and commit short hash `50f281f`:
 | Model                        | Hyperparameters                                               | RMSE      |
 | ---------------------------- | ------------------------------------------------------------- | --------- |
 | Ordinary Least Squares (OLS) | n/a                                                           | 40986.264 |
@@ -321,13 +321,65 @@ I was curious if I could get the Ridge model working better if scaling of featur
 
 ### Feature Engineering
 #### Custom scaling
-Baseline Ridge score: 37591.71719851532
-Scaler Ridge score: 32298.802486512413
-Baseline GradientBoost score: 24437.498658920493
-Scaler GradientBoost score: 24877.338250462388
-#### Computed features
+This experiment was to implement custom scaling as described above, for all numeric features to improve linear models.
+As expected, we observe strong improvement in the Ridge model, but no improvement in the GradientBoost.
+
+commit short hash `50f281f`:
+| Model         | Preprocessor | Hyperparameters                                               | RMSE      |
+| ------------- | ------------ | ------------------------------------------------------------- | --------- |
+| Ridge         | Baseline     | `{"alpha": 1}`                                                | 37591.717 |
+| Ridge         | Scaling      | `{"alpha": 1}`                                                | 32298.802 |
+| GradientBoost | Baseline     | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 24437.498 |
+| GradientBoost | Scaling      | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 24877.338 |
+
+At this point, I decided to move forward just with GradientBoost.
+
 #### Ablation
+I attempted a number of different ablation strategies with GradientBoost and couldn't improve on the score. It seems that GradientBoost doesn't benefit from any ablation.
+
+#### Computed features
+In this experiment, I introduce 2 new features:
+- Total square footage: `TotalSF = 1stFlrSF + 2ndFlrSF + TotalBsmtSF`
+Square footage per room above ground: `SqftPerRmAbvGr = TotalSF / (TotRmsAbvGrd + FullBath)`
+
+commit short hash `50f281f`:
+| Model         | Preprocessor | Hyperparameters                                               | RMSE      |
+| ------------- | ------------ | ------------------------------------------------------------- | --------- |
+| GradientBoost | Baseline     | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 24426.307 |
+| GradientBoost | Computed     | `{"n_estimators": 450, "learning_rate": 0.2, "max_depth": 2}` | 23962.416 |
+
+We observe that these computed features do improve GradientBoost.
 
 ### Final tuning
+Now with GradientBoost running on the Computed Values Preprocessor, I went forward with some final tuning.
+Sticking with cross validation `n_splits=10`, I was able to grid search improved parameters for GradientBoost:
 
+| Model         | Preprocessor | Hyperparameters                                               | RMSE      |
+| ------------- | ------------ | ------------------------------------------------------------- | --------- |
+| GradientBoost | Computed     | `{"n_estimators": 500, "learning_rate": 0.2, "max_depth": 2}` | 23364.309 |
 
+## Submission
+The final model is stored in `src/ames/models/best.py`
+The predictions can be run with:
+```bash
+# Create submission.csv in folder
+conda activate ames
+python ./src/ames/models/best.py
+```
+
+## Learnings
+I learned a huge amount on this project. Beforehand I had never run any ML models before and I had never entered into a Kaggle competition. I learned from scratch all about:
+- Linear regression with OLS, Lasso, Ridge
+- Tree-based regression with Random Forest and Gradient Boost
+- EDA, sparsity, scipy stats
+- Data cleaning and imputation
+- Feature engineering
+- Correlation, both with regression and Mutual Information
+- Encoding
+- python packages `sklearn` ,`pandas`, `scipy`
+- Preprocessor pipelines
+- Feature dicts
+- Hyperparameter tuning
+- Cross Validation
+
+Next steps for me are to try out time-series datasets, convolution networks, and natural language processing.
