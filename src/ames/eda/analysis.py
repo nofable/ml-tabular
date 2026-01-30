@@ -19,11 +19,10 @@ def feature_diagnostics(X):
     return stats
 
 
-def count_and_percent_for_missing_features(df: pd.DataFrame, dtypes):
-    features = df.select_dtypes(dtypes).columns
+def missing_count_and_ratio(df: pd.DataFrame):
     missings = pd.DataFrame(
-        df[features].isna().sum().sort_values(ascending=False),
+        df.isna().sum().sort_values(ascending=False),
         columns=["Count"],
     )
-    missings["%"] = np.round(missings * 100 / len(df), decimals=2)
+    missings["ratio"] = np.round(missings / len(df), decimals=3)
     return missings

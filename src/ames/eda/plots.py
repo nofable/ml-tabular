@@ -19,20 +19,11 @@ def plot_scatters(X, y, ylabel, figsize=(10, 10)):
     axs[0].set_ylabel(ylabel)
 
 
-def make_mi_scores(X, y):
+def mi_scores(X, y):
     mi_scores = mutual_info_regression(X, y)
     mi_scores = pd.Series(mi_scores, name="MI Scores", index=X.columns)
     mi_scores = mi_scores.sort_values(ascending=False)
     return mi_scores
-
-
-def plot_mi_scores(scores):
-    scores = scores.sort_values(ascending=True)
-    width = np.arange(len(scores))
-    ticks = list(scores.index)
-    plt.barh(width, scores)
-    plt.yticks(width, ticks)
-    plt.title("MI Scores for features")
 
 
 def missing_heatmap(df: pd.DataFrame):
